@@ -6,8 +6,8 @@ android {
         applicationId 'tr.olgun.kedi'
         minSdk 28
         targetSdk = 37
-        versionCode = 5
-        versionName = '1.4'
+        versionCode = 6
+        versionName = '1.5'
     }
     sourceSets.main.res.srcDir(layout.buildDirectory.dir('generated/tones').get().asFile)
 }
@@ -19,7 +19,10 @@ def generateTones = tasks.register('generateTones') {
         folder.mkdirs()
         def sampleRate = 48000
         def frames = 2 * sampleRate
-        [2000,2400,2800,3200,3600,4000,4500,5000,5500,6000].each { hz ->
+        [20,24,28,32,36,40,45,50,55,60].each { rateTenths ->
+            double period = 10d / rateTenths
+            double pulseSeconds = 0.070d
+            double carrierHz = 800d
             def wave = java.nio.ByteBuffer.allocate(44 + 2 * frames).order(java.nio.ByteOrder.LITTLE_ENDIAN)
             wave.put('RIFF'.getBytes('US-ASCII')).putInt(36 + frames * 2)
             wave.put('WAVEfmt '.getBytes('US-ASCII')).putInt(16).putShort((short)1).putShort((short)1)
@@ -27,10 +30,12 @@ def generateTones = tasks.register('generateTones') {
             wave.put('data'.getBytes('US-ASCII')).putInt(frames * 2)
             for (int n = 0; n < frames; n++) {
                 double t = n / (double)sampleRate
-                double fade = Math.min(1d, Math.min(t, 2d - t) / 0.035d)
-                wave.putShort((short)(12000d * fade * Math.sin(2d * Math.PI * hz * t)))
+                double phase = t % period
+                double edge = Math.min(Math.min(phase, pulseSeconds - phase), 2d - t)
+                double fade = Math.max(0d, Math.min(1d, edge / 0.008d))
+                wave.putShort((short)(12000d * fade * Math.sin(2d * Math.PI * carrierHz * t)))
             }
-            new File(folder, "t${hz}.wav").bytes = wave.array()
+            new File(folder, "pulse${rateTenths}.wav").bytes = wave.array()
         }
     }
 }

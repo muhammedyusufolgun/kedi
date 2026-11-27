@@ -8,8 +8,8 @@ import android.widget.*;
 import android.view.*;
 
 public class Tones extends Activity {
-    final int[] tones={2000,2400,2800,3200,3600,4000,4500,5000,5500,6000};
-    final Button[] buttons=new Button[tones.length];
+    final int[] rateTenths={20,24,28,32,36,40,45,50,55,60};
+    final Button[] buttons=new Button[rateTenths.length];
     final int ink=0xff153b35, green=0xff126858, paper=0xfff2f7f3;
     MediaPlayer player;
     int active=-1;
@@ -22,7 +22,7 @@ public class Tones extends Activity {
     TextView label(String s,int size){
         TextView t=new TextView(this);t.setText(s);t.setTextColor(ink);t.setTextSize(size);return t;
     }
-    String name(int i){return String.format(new java.util.Locale("tr","TR"),"%,d Hz",tones[i]);}
+    String name(int i){return String.format(new java.util.Locale("tr","TR"),"%.1f kez/sn",rateTenths[i] / 10.0);}
     public void onCreate(Bundle state){
         super.onCreate(state);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
@@ -38,11 +38,11 @@ public class Tones extends Activity {
         LinearLayout col=new LinearLayout(this);col.setOrientation(1);
         col.setPadding(dp(20),dp(24),dp(20),dp(18));scroll.addView(col);setContentView(scroll);
         TextView heading=label("Kedi",32);heading.setTypeface(Typeface.DEFAULT,1);col.addView(heading);
-        TextView hint=label("İki saniyelik bir deneme tonu için frekansa dokunun. Durdurmak için aynı düğmeye tekrar dokunun.",16);
+        TextView hint=label("Bir hız seçin. Kısa bipler iki saniye boyunca seçtiğiniz hızda tekrarlanır. Durdurmak için aynı düğmeye tekrar dokunun.",16);
         hint.setPadding(0,dp(6),0,dp(16));col.addView(hint);
-        status=label("Ses seçin",18);status.setTextColor(-1);status.setBackground(box(ink,ink));
+        status=label("Tekrar hızı seçin",18);status.setTextColor(-1);status.setBackground(box(ink,ink));
         status.setPadding(dp(16),dp(12),dp(12),dp(12));status.setAccessibilityLiveRegion(1);col.addView(status);
-        for(int j=0;j<tones.length;j+=2){
+        for(int j=0;j<rateTenths.length;j+=2){
             LinearLayout row=new LinearLayout(this);col.addView(row);
             for(int k=0;k<2;k++){
                 final int i=j+k;Button b=new Button(this);buttons[i]=b;b.setText(name(i));b.setTextSize(17);b.setAllCaps(false);
@@ -60,12 +60,12 @@ public class Tones extends Activity {
     void stopTone(){
         if(player!=null){player.release();player=null;}
         if(active>=0){style(active,false);active=-1;}
-        status.setText("Ses seçin");
+        status.setText("Tekrar hızı seçin");
     }
     void play(int i){
         boolean same=active==i;stopTone();if(same)return;
         try{
-            int id=getResources().getIdentifier("t"+tones[i],"raw",getPackageName());
+            int id=getResources().getIdentifier("pulse"+rateTenths[i],"raw",getPackageName());
             player=MediaPlayer.create(this,id);
             if(player==null)throw new IllegalStateException();
             AudioManager audio=(AudioManager)getSystemService(AUDIO_SERVICE);

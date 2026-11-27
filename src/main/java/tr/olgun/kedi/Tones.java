@@ -8,7 +8,7 @@ import android.widget.*;
 import android.view.*;
 
 public class Tones extends Activity {
-    final int[] tones={25000,25500,26000,26500,27000,27500,28000,28500,29000,29500};
+    final int[] tones={2000,2400,2800,3200,3600,4000,4500,5000,5500,6000};
     final Button[] buttons=new Button[tones.length];
     final int ink=0xff153b35, green=0xff126858, paper=0xfff2f7f3;
     MediaPlayer player;
@@ -51,7 +51,7 @@ public class Tones extends Activity {
                 p.setMargins(k*dp(5),dp(10),(1-k)*dp(5),0);row.addView(b,p);style(i,false);
             }
         }
-        TextView note=label("Telefon hoparlörü bu frekansları veremeyebilir. Düşük sesle deneyin. Kedi uzaklaşırsa sesi durdurun.",14);
+        TextView note=label("Düşük sesle deneyin. Kedi uzaklaşırsa sesi durdurun.",14);
         note.setPadding(0,dp(18),0,0);col.addView(note);
     }
     void style(int i,boolean on){

@@ -6,8 +6,8 @@ android {
         applicationId 'tr.olgun.kedi'
         minSdk 28
         targetSdk = 37
-        versionCode = 6
-        versionName = '1.5'
+        versionCode = 7
+        versionName = '1.6'
     }
     sourceSets.main.res.srcDir(layout.buildDirectory.dir('generated/tones').get().asFile)
 }
@@ -19,10 +19,22 @@ def generateTones = tasks.register('generateTones') {
         folder.mkdirs()
         def sampleRate = 48000
         def frames = 2 * sampleRate
-        [20,24,28,32,36,40,45,50,55,60].each { rateTenths ->
+        // Rate (tenths per second), start/middle/end pitch (Hz), duration (s), trill rate (Hz).
+        def calls = [
+            [20, 440, 720, 530, 0.32, 0],
+            [24, 610, 940, 660, 0.25, 18],
+            [28, 520, 860, 1100, 0.20, 0],
+            [32, 1200, 980, 650, 0.18, 0],
+            [36, 950, 1700, 1250, 0.16, 12],
+            [40, 1650, 2600, 1950, 0.14, 0],
+            [45, 1350, 2000, 2650, 0.12, 23],
+            [50, 2800, 2100, 1550, 0.10, 0],
+            [55, 2100, 3300, 2350, 0.09, 30],
+            [60, 3050, 3900, 3100, 0.08, 0]
+        ]
+        calls.each { rateTenths, startHz, midHz, endHz, pulseSeconds, trillHz ->
             double period = 10d / rateTenths
-            double pulseSeconds = 0.070d
-            double carrierHz = 800d
+            double angle = 0d
             def wave = java.nio.ByteBuffer.allocate(44 + 2 * frames).order(java.nio.ByteOrder.LITTLE_ENDIAN)
             wave.put('RIFF'.getBytes('US-ASCII')).putInt(36 + frames * 2)
             wave.put('WAVEfmt '.getBytes('US-ASCII')).putInt(16).putShort((short)1).putShort((short)1)
@@ -33,7 +45,13 @@ def generateTones = tasks.register('generateTones') {
                 double phase = t % period
                 double edge = Math.min(Math.min(phase, pulseSeconds - phase), 2d - t)
                 double fade = Math.max(0d, Math.min(1d, edge / 0.008d))
-                wave.putShort((short)(12000d * fade * Math.sin(2d * Math.PI * carrierHz * t)))
+                double u = Math.min(1d, phase / pulseSeconds)
+                double pitch = u < 0.5d ? startHz + (midHz - startHz) * 2d * u :
+                    midHz + (endHz - midHz) * (2d * u - 1d)
+                angle += 2d * Math.PI * pitch / sampleRate
+                double trill = 0.8d + 0.2d * Math.cos(2d * Math.PI * trillHz * phase)
+                double voice = 0.77d * Math.sin(angle) + 0.18d * Math.sin(2d * angle) + 0.05d * Math.sin(3d * angle)
+                wave.putShort((short)(12000d * fade * trill * voice))
             }
             new File(folder, "pulse${rateTenths}.wav").bytes = wave.array()
         }

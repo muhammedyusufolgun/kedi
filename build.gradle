@@ -9,7 +9,7 @@ android {
         versionCode = 2
         versionName = '1.1'
     }
-    sourceSets.main.res.srcDir(layout.buildDirectory.dir('generated/tones'))
+    sourceSets.main.res.srcDir(layout.buildDirectory.dir('generated/tones').get().asFile)
 }
 def generateTones = tasks.register('generateTones') {
     def toneDir = layout.buildDirectory.dir('generated/tones/raw')

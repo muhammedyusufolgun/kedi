@@ -8,7 +8,7 @@ import android.widget.*;
 import android.view.*;
 
 public class Tones extends Activity {
-    final int[] tones={2000,2400,2800,3200,3600,4000,4500,5000,5500,6000};
+    final int[] tones={25000,25500,26000,26500,27000,27500,28000,28500,29000,29500};
     final Button[] buttons=new Button[tones.length];
     final int ink=0xff153b35, green=0xff126858, paper=0xfff2f7f3;
     MediaPlayer player;
@@ -38,7 +38,7 @@ public class Tones extends Activity {
         LinearLayout col=new LinearLayout(this);col.setOrientation(1);
         col.setPadding(dp(20),dp(24),dp(20),dp(18));scroll.addView(col);setContentView(scroll);
         TextView heading=label("Kedi",32);heading.setTypeface(Typeface.DEFAULT,1);col.addView(heading);
-        TextView hint=label("Bir frekansa dokunun. Durdurmak için aynı düğmeye tekrar dokunun.",16);
+        TextView hint=label("İki saniyelik bir deneme tonu için frekansa dokunun. Durdurmak için aynı düğmeye tekrar dokunun.",16);
         hint.setPadding(0,dp(6),0,dp(16));col.addView(hint);
         status=label("Ses seçin",18);status.setTextColor(-1);status.setBackground(box(ink,ink));
         status.setPadding(dp(16),dp(12),dp(12),dp(12));status.setAccessibilityLiveRegion(1);col.addView(status);
@@ -51,7 +51,7 @@ public class Tones extends Activity {
                 p.setMargins(k*dp(5),dp(10),(1-k)*dp(5),0);row.addView(b,p);style(i,false);
             }
         }
-        TextView note=label("Önce düşük medya sesiyle deneyin. Kedi uzaklaşırsa sesi durdurun.",14);
+        TextView note=label("Telefon hoparlörü bu frekansları veremeyebilir. Düşük sesle deneyin. Kedi uzaklaşırsa sesi durdurun.",14);
         note.setPadding(0,dp(18),0,0);col.addView(note);
     }
     void style(int i,boolean on){

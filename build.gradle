@@ -6,8 +6,8 @@ android {
         applicationId 'tr.olgun.kedi'
         minSdk 28
         targetSdk = 37
-        versionCode = 3
-        versionName = '1.2'
+        versionCode = 4
+        versionName = '1.3'
     }
     sourceSets.main.res.srcDir(layout.buildDirectory.dir('generated/tones').get().asFile)
 }
@@ -17,9 +17,9 @@ def generateTones = tasks.register('generateTones') {
     doLast {
         def folder = toneDir.get().asFile
         folder.mkdirs()
-        def sampleRate = 48000
+        def sampleRate = 96000
         def frames = 2 * sampleRate
-        [2000,2400,2800,3200,3600,4000,4500,5000,5500,6000].each { hz ->
+        [25000,25500,26000,26500,27000,27500,28000,28500,29000,29500].each { hz ->
             def wave = java.nio.ByteBuffer.allocate(44 + 2 * frames).order(java.nio.ByteOrder.LITTLE_ENDIAN)
             wave.put('RIFF'.getBytes('US-ASCII')).putInt(36 + frames * 2)
             wave.put('WAVEfmt '.getBytes('US-ASCII')).putInt(16).putShort((short)1).putShort((short)1)
@@ -28,7 +28,7 @@ def generateTones = tasks.register('generateTones') {
             for (int n = 0; n < frames; n++) {
                 double t = n / (double)sampleRate
                 double fade = Math.min(1d, Math.min(t, 2d - t) / 0.035d)
-                wave.putShort((short)(27000d * fade * Math.sin(2d * Math.PI * hz * t)))
+                wave.putShort((short)(12000d * fade * Math.sin(2d * Math.PI * hz * t)))
             }
             new File(folder, "t${hz}.wav").bytes = wave.array()
         }

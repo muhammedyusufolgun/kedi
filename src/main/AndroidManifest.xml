@@ -1,3 +1,2 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:versionCode="1" android:versionName="1.0">
-<uses-sdk android:minSdkVersion="28" android:targetSdkVersion="32"/>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 <application android:label="Kedi" android:icon="@drawable/pati" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false"><activity android:name=".Tones" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>

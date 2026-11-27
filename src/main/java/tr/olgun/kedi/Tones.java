@@ -28,6 +28,13 @@ public class Tones extends Activity {
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         getWindow().setStatusBarColor(ink);getWindow().setNavigationBarColor(ink);
         ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(paper);
+        if (android.os.Build.VERSION.SDK_INT >= 35) {
+            scroll.setOnApplyWindowInsetsListener((view, insets) -> {
+                android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return insets;
+            });
+        }
         LinearLayout col=new LinearLayout(this);col.setOrientation(1);
         col.setPadding(dp(20),dp(24),dp(20),dp(18));scroll.addView(col);setContentView(scroll);
         TextView heading=label("Kedi",32);heading.setTypeface(Typeface.DEFAULT,1);col.addView(heading);

@@ -13,11 +13,16 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '9.3.1'
       - name: APK derle
         run: |
           gradle assembleDebug --no-daemon
           cp build/outputs/apk/debug/*.apk Kedi.apk
+          aapt=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)
+          "$aapt" dump badging Kedi.apk > badging.txt
+          grep -Fx "targetSdkVersion:'37'" badging.txt
+          grep -Fx "application-label:'Kedi'" badging.txt
+          "$(dirname "$aapt")/apksigner" verify Kedi.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Kedi

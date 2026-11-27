@@ -16,15 +16,44 @@ jobs:
           gradle-version: '9.3.1'
       - name: APK derle
         run: |
-          gradle assembleDebug --no-daemon
-          cp build/outputs/apk/debug/*.apk Kedi.apk
+          gradle assembleRelease --no-daemon
+          cp build/outputs/apk/release/*-unsigned.apk Kedi-unsigned.apk
           aapt=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)
-          "$aapt" dump badging Kedi.apk > badging.txt
+          "$aapt" dump badging Kedi-unsigned.apk > badging.txt
           grep -Fx "targetSdkVersion:'37'" badging.txt
           grep -Fx "application-label:'Kedi'" badging.txt
-          "$(dirname "$aapt")/apksigner" verify Kedi.apk
+          if grep -Fxq 'application-debuggable' badging.txt; then exit 1; fi
+      - name: Yayın anahtarıyla imzala
+        id: sign
+        env:
+          KEYSTORE: ${{ secrets.KEDI_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.KEDI_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEDI_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEDI_KEY_PASSWORD }}
+        run: |
+          if [[ -z "$KEYSTORE" && -z "$STORE_PASS" && -z "$KEY_ALIAS" && -z "$KEY_PASS" ]]; then
+            echo "Yayın anahtarı tanımlanıncaya kadar imzasız paket hazırlanacak."
+            exit 0
+          fi
+          : "${KEYSTORE:?}" "${STORE_PASS:?}" "${KEY_ALIAS:?}"
+          export KEY_PASS="${KEY_PASS:-$STORE_PASS}"
+          umask 077
+          keyfile=$(mktemp)
+          trap 'rm -f "$keyfile"' EXIT
+          printf '%s' "$KEYSTORE" | base64 -d > "$keyfile"
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$signer" sign --ks "$keyfile" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out Kedi.apk Kedi-unsigned.apk
+          "$signer" verify --verbose --print-certs Kedi.apk
+          echo "signed=true" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
+        if: steps.sign.outputs.signed == 'true'
         with:
           name: Kedi
           path: Kedi.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: steps.sign.outputs.signed != 'true'
+        with:
+          name: Kedi-imzalanacak
+          path: Kedi-unsigned.apk
           if-no-files-found: error
